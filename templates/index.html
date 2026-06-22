@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Python Data Science Dashboard</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #2b4c8c 0%, #4f86c6 100%);
+      color: white;
+      padding: 28px 32px 22px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    header h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -.5px; }
+    header p  { margin-top: 6px; opacity: .85; font-size: .97rem; }
+    .badge {
+      display: inline-block; background: rgba(255,255,255,.18);
+      border-radius: 20px; padding: 3px 12px; font-size: .82rem; margin-top: 10px;
+    }
+
+    /* ── Main layout ── */
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 48px; }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 1.15rem; font-weight: 600; color: #2b4c8c;
+      margin: 32px 0 14px; padding-bottom: 6px;
+      border-bottom: 2px solid #4f86c6;
+    }
+
+    /* ── Info cards (top row) ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px; margin-bottom: 8px;
+    }
+    .card {
+      background: white; border-radius: 12px;
+      padding: 18px 20px; box-shadow: 0 1px 6px rgba(0,0,0,.09);
+      border-left: 4px solid #4f86c6;
+    }
+    .card .label { font-size: .8rem; color: #718096; text-transform: uppercase; letter-spacing: .05em; }
+    .card .value { font-size: 1.7rem; font-weight: 700; color: #2b4c8c; margin-top: 4px; }
+
+    /* ── Library pills ── */
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+    .pill {
+      background: white; border-radius: 20px; padding: 5px 14px;
+      font-size: .83rem; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.1);
+    }
+    .pill.pandas  { border: 2px solid #e07b39; color: #e07b39; }
+    .pill.numpy   { border: 2px solid #4f86c6; color: #4f86c6; }
+    .pill.seaborn { border: 2px solid #5cb85c; color: #5cb85c; }
+    .pill.matplotlib { border: 2px solid #9b59b6; color: #9b59b6; }
+    .pill.flask   { border: 2px solid #d9534f; color: #d9534f; }
+
+    /* ── Charts grid ── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 20px;
+    }
+    .chart-card {
+      background: white; border-radius: 12px;
+      padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.09);
+    }
+    .chart-card h3 {
+      font-size: 1rem; font-weight: 600; color: #2b4c8c; margin-bottom: 12px;
+    }
+    .chart-card .tag {
+      display: inline-block; font-size: .72rem; font-weight: 600;
+      border-radius: 6px; padding: 2px 8px; margin-left: 6px;
+      vertical-align: middle;
+    }
+    .chart-card img { width: 100%; border-radius: 6px; }
+    .chart-card .explanation {
+      margin-top: 10px; font-size: .83rem; color: #4a5568;
+      line-height: 1.55;
+      border-top: 1px solid #e2e8f0; padding-top: 8px;
+    }
+
+    /* ── Stats table ── */
+    .stats-wrapper {
+      background: white; border-radius: 12px;
+      padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.09);
+      overflow-x: auto;
+    }
+    .stats-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .stats-table th, .stats-table td {
+      padding: 9px 16px; text-align: center; border-bottom: 1px solid #e2e8f0;
+    }
+    .stats-table th { background: #f7fafc; font-weight: 600; color: #2b4c8c; }
+    .stats-table tr:hover td { background: #ebf4ff; }
+
+    /* ── API section ── */
+    .api-box {
+      background: #1a202c; color: #a0f0a0; border-radius: 10px;
+      padding: 16px 20px; font-family: monospace; font-size: .88rem;
+      line-height: 1.7; margin-top: 6px;
+    }
+    .api-box a { color: #63b3ed; text-decoration: none; }
+    .api-box a:hover { text-decoration: underline; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 24px; font-size: .82rem; color: #718096;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🐍 Python Data Science Dashboard</h1>
+  <p>A beginner project using pandas, numpy, seaborn, matplotlib &amp; Flask</p>
+  <span class="badge">{{ total }} student records generated with numpy</span>
+</header>
+
+<main>
+
+  <!-- Libraries used -->
+  <p class="section-title">Libraries Used in This Project</p>
+  <div class="pills">
+    <span class="pill pandas">🐼 pandas — DataFrames &amp; data wrangling</span>
+    <span class="pill numpy">🔢 numpy — random data &amp; math operations</span>
+    <span class="pill seaborn">🎨 seaborn — beautiful statistical charts</span>
+    <span class="pill matplotlib">📊 matplotlib — base plotting engine</span>
+    <span class="pill flask">🌐 Flask — web server to deploy on Render</span>
+  </div>
+
+  <!-- Summary cards -->
+  <p class="section-title">Dataset Summary</p>
+  <div class="cards">
+    <div class="card">
+      <div class="label">Total Students</div>
+      <div class="value">{{ total }}</div>
+    </div>
+    <div class="card">
+      <div class="label">Subjects</div>
+      <div class="value">3</div>
+    </div>
+    <div class="card">
+      <div class="label">Grades</div>
+      <div class="value">A B C D</div>
+    </div>
+    <div class="card" style="border-color:#5cb85c">
+      <div class="label">Chart Types</div>
+      <div class="value">5</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <p class="section-title">Visualizations</p>
+  <div class="charts-grid">
+
+    <div class="chart-card">
+      <h3>📊 Histogram
+        <span class="tag" style="background:#f0e6ff;color:#9b59b6">matplotlib</span>
+        <span class="tag" style="background:#eafaf1;color:#5cb85c">seaborn</span>
+      </h3>
+      <img src="data:image/png;base64,{{ charts.histogram }}" alt="Histogram"/>
+      <p class="explanation">
+        <strong>What it shows:</strong> How many students scored in each range.<br>
+        <strong>Code concept:</strong> <code>sns.histplot(df["average"], kde=True)</code> — seaborn draws the bars; <code>kde=True</code> adds the smooth curve on top.
+      </p>
+    </div>
+
+    <div class="chart-card">
+      <h3>📈 Bar Chart
+        <span class="tag" style="background:#fff3e0;color:#e07b39">numpy</span>
+        <span class="tag" style="background:#e3f2fd;color:#4f86c6">matplotlib</span>
+      </h3>
+      <img src="data:image/png;base64,{{ charts.bar }}" alt="Bar Chart"/>
+      <p class="explanation">
+        <strong>What it shows:</strong> Average score per grade for each subject.<br>
+        <strong>Code concept:</strong> <code>df.groupby("grade").mean()</code> — pandas groups rows by grade and computes the mean. <code>np.arange()</code> spaces the bars evenly.
+      </p>
+    </div>
+
+    <div class="chart-card">
+      <h3>🔵 Scatter Plot
+        <span class="tag" style="background:#e3f2fd;color:#4f86c6">matplotlib</span>
+      </h3>
+      <img src="data:image/png;base64,{{ charts.scatter }}" alt="Scatter Plot"/>
+      <p class="explanation">
+        <strong>What it shows:</strong> Relationship between math and science scores, colored by grade.<br>
+        <strong>Code concept:</strong> <code>df.groupby("grade")</code> splits data by grade so we can color each group differently.
+      </p>
+    </div>
+
+    <div class="chart-card">
+      <h3>🌡️ Heatmap
+        <span class="tag" style="background:#eafaf1;color:#5cb85c">seaborn</span>
+      </h3>
+      <img src="data:image/png;base64,{{ charts.heatmap }}" alt="Heatmap"/>
+      <p class="explanation">
+        <strong>What it shows:</strong> How strongly each subject correlates with another (1 = perfect match).<br>
+        <strong>Code concept:</strong> <code>df.corr()</code> — pandas calculates correlation. <code>sns.heatmap()</code> displays it as colored squares.
+      </p>
+    </div>
+
+    <div class="chart-card">
+      <h3>📦 Box Plot
+        <span class="tag" style="background:#eafaf1;color:#5cb85c">seaborn</span>
+      </h3>
+      <img src="data:image/png;base64,{{ charts.boxplot }}" alt="Box Plot"/>
+      <p class="explanation">
+        <strong>What it shows:</strong> Score spread (min, max, median, outliers) per grade.<br>
+        <strong>Code concept:</strong> <code>sns.boxplot(data=df, x="grade", y="average")</code> — one line draws the entire box plot using the DataFrame.
+      </p>
+    </div>
+
+  </div><!-- /charts-grid -->
+
+  <!-- Stats table -->
+  <p class="section-title">Descriptive Statistics (pandas .describe())</p>
+  <div class="stats-wrapper">
+    {{ stats_html | safe }}
+  </div>
+
+  <!-- API section -->
+  <p class="section-title">JSON API Endpoints</p>
+  <div class="api-box">
+    GET <a href="/api/data">/api/data</a>       → first 10 rows of the dataset (pandas → JSON)<br>
+    GET <a href="/api/summary">/api/summary</a>   → grade counts + numpy statistics
+  </div>
+
+</main>
+
+<footer>
+  Built with Python 🐍 · pandas · numpy · seaborn · matplotlib · Flask · Deployed on Render
+</footer>
+
+</body>
+</html>
